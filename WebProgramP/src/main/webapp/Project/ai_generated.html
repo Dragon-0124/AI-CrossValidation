@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 멀티툴</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+	<aside id="aside">
+		<div class="hamburger" id="hamBtn">
+			<div></div>
+			<div></div>
+			<div></div>
+		</div>
+
+		<nav class="sidebar-nav">
+			<ul id="sidebarMenuList">
+				<li><a href="#" data-target="promptPage"><span
+						class="menu-icon">✍️</span><span class="menu-text">프롬포트 작성</span></a></li>
+				<li><a href="#" data-target="managePage"><span
+						class="menu-icon">🤖</span><span class="menu-text">AI 관리</span></a></li>
+			</ul>
+		</nav>
+	</aside>
+
+
+	<div class="layout">
+
+		<header>
+			<div class="logo">AI 멀티툴</div>
+			<button class="login-btn" id="loginBtn">로그인</button>
+		</header>
+
+		<main>
+
+			<div class="main-page" id="promptPage">
+
+				<div id="chatDisplayArea" style="display: none;"></div>
+
+				<div id="multiChatContainer" style="display: none;"></div>
+
+				<div class="prompt-input-area">
+					<div class="search-container">
+						<textarea class="search-bar" placeholder="메시지를 입력하세요..." rows="1"
+							id="promptTextarea"></textarea>
+						<button class="send-btn" id="sendBtn">↑</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="main-page" id="managePage"
+				style="display: none; flex-direction: column;">
+				<h2>API 등록</h2>
+				<p>등록할 AI의 이름과 API 키를 등록하세요.</p>
+				<form class="modal-form" id="apiSaveForm"
+					style="max-width: 500px; background: #212121; padding: 20px; border-radius: 8px;">
+
+					<label for="apiType">API 유형</label> <select id="apiType" required
+						style="padding: 10px; margin-top: 5px; border: 1px solid #444; border-radius: 4px; background: #1a1a1a; color: #e0e0e0; font-size: 15px;">
+						<option value="">-- 유형 선택 --</option>
+						<option value="gemini">Google Gemini</option>
+						<option value="openai">OpenAI (ChatGPT)</option>
+						<option value="deepseek">DeepSeek</option>
+						<option value="ollama">Ollama (Local)</option>
+						<option value="anthropic">Anthropic (Claude)</option>
+					</select> <label for="apiName" style="margin-top: 10px;">AI 이름</label> <input
+						type="text" id="apiName" placeholder="ex: My-Gemini-Pro" required>
+
+					<label for="apiKey">API 키</label> <input type="password"
+						id="apiKey" placeholder="ex: sk-..." required> <label
+						for="apiModel">모델 이름 (필요시)</label> <input type="text"
+						id="apiModel" placeholder="ex: gpt-4o, llama3 (Ollama용)">
+
+					<button type="submit" style="margin-top: 20px;" id="apiSaveBtn">저장하기</button>
+					<button type="button" id="apiCancelBtn"
+						style="margin-top: 10px; background: #555; display: none;">취소</button>
+				</form>
+
+				<h2 style="margin-top: 30px;">AI 관리</h2>
+				<p>이곳에 등록된 AI 모델을 관리하는 설정이 표시됩니다.</p>
+
+				<div id="apiListContainer"
+					style="margin-top: 10px; max-width: 700px; width: 100%;">
+					<table id="apiListTable">
+						<thead>
+							<tr>
+								<th>AI 이름</th>
+								<th>API 유형</th>
+								<th>모델 이름</th>
+								<th>관리</th>
+							</tr>
+						</thead>
+						<tbody id="apiListBody">
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+		</main>
+
+		<footer>
+			202230216 석용원, 202230124 이동교
+			<p>@대림대학교_컴퓨터정보학부</p>
+		</footer>
+	</div>
+
+	<div class="modal-overlay" id="modalOverlay">
+		<div class="modal-content">
+			<span class="modal-close-btn" id="modalCloseBtn">&times;</span>
+
+			<div class="modal-tabs">
+				<button class="modal-tab active" id="loginTabBtn">로그인</button>
+				<button class="modal-tab" id="signupTabBtn">회원가입</button>
+			</div>
+
+			<form class="modal-form" id="loginForm">
+				<label for="loginId">아이디</label> <input type="text" id="loginId"
+					placeholder="아이디를 입력하세요"> <label for="loginPassword">비밀번호</label>
+				<input type="password" id="loginPassword" placeholder="비밀번호">
+				<button type="submit">로그인</button>
+			</form>
+
+			<form class="modal-form" id="signupForm" style="display: none;">
+				<label for="signupId">아이디</label> <input type="text" id="signupId"
+					placeholder="사용할 아이디 입력"> <label for="signupPassword">비밀번호</label>
+				<input type="password" id="signupPassword" placeholder="비밀번호 생성">
+				<label for="signupConfirmPassword">비밀번호 확인</label> <input
+					type="password" id="signupConfirmPassword" placeholder="비밀번호 확인">
+				<button type="submit">회원가입</button>
+			</form>
+		</div>
+	</div>
+
+	<div class="modal-overlay" id="userInfoModalOverlay">
+		<div class="modal-content">
+			<span class="modal-close-btn" id="userInfoModalCloseBtn">&times;</span>
+			<h2
+				style="background-color: transparent; text-align: center; margin-bottom: 20px;">회원
+				정보</h2>
+
+			<div class="user-info-display">
+				<div>
+					<span>아이디</span> <span id="userInfoId"></span>
+				</div>
+				<div>
+					<span>등록된 API 개수</span> <span id="userInfoApiCount"></span>
+				</div>
+			</div>
+
+			<button type="button" id="logoutBtn"
+				style="width: 100%; margin-top: 30px; padding: 12px; border: 2px solid #9e4343; background: #6d2a2a; color: #e0e0e0; font-size: 16px; cursor: pointer; border-radius: 4px;">
+				로그아웃</button>
+		</div>
+	</div>
+
+	<script>
+	let loggedInUserId = null;
+	let userApiCount = 0;
+	let currentAiTarget = null;
+	let isAiResponding = false;
+	let conversationHistories = new Map();
+
+	const promptTextarea = document.getElementById("promptTextarea");
+
+	if (promptTextarea) {
+		promptTextarea.addEventListener("input", () => {
+			promptTextarea.style.height = "auto";
+			let scrollHeight = promptTextarea.scrollHeight;
+			const computedStyle = window.getComputedStyle(promptTextarea);
+			const lineHeight = parseFloat(computedStyle.lineHeight);
+			const maxHeight = lineHeight * 5 + parseFloat(computedStyle.paddingTop) + parseFloat(computedStyle.paddingBottom);
+			if (scrollHeight > maxHeight) {
+				promptTextarea.style.height = maxHeight + "px";
+				promptTextarea.style.overflowY = "auto";
+			} else {
+				promptTextarea.style.height = scrollHeight + "px";
+				promptTextarea.style.overflowY = "hidden";
+			}
+		});
+	} else {
+		console.error("오류: id='promptTextarea' 요소를 찾을 수 없습니다.");
+	}
+
+	const aside = document.getElementById("aside");
+	const hamBtn = document.getElementById("hamBtn");
+	hamBtn.addEventListener("click", () => {
+		aside.classList.toggle("closed");
+	});
+
+	const loginBtn = document.getElementById("loginBtn");
+	const modalOverlay = document.getElementById("modalOverlay");
+	const modalCloseBtn = document.getElementById("modalCloseBtn");
+	const loginTabBtn = document.getElementById("loginTabBtn");
+	const signupTabBtn = document.getElementById("signupTabBtn");
+	const loginForm = document.getElementById("loginForm");
+	const signupForm = document.getElementById("signupForm");
+	const userInfoModalOverlay = document.getElementById("userInfoModalOverlay");
+	const userInfoModalCloseBtn = document.getElementById("userInfoModalCloseBtn");
+	const logoutBtn = document.getElementById("logoutBtn");
+
+	loginBtn.addEventListener("click", () => {
+		if (loggedInUserId === null) {
+			modalOverlay.classList.add("show");
+		} else {
+			document.getElementById("userInfoId").textContent = loggedInUserId;
+			document.getElementById("userInfoApiCount").textContent = userApiCount + "개";
+			userInfoModalOverlay.classList.add("show");
+		}
+	});
+	modalCloseBtn.addEventListener("click", () => modalOverlay.classList.remove("show"));
+	modalOverlay.addEventListener("click", (e) => {
+		if (e.target === modalOverlay) modalOverlay.classList.remove("show");
+	});
+	userInfoModalCloseBtn.addEventListener("click", () => userInfoModalOverlay.classList.remove("show"));
+	userInfoModalOverlay.addEventListener("click", (e) => {
+		if (e.target === userInfoModalOverlay) userInfoModalOverlay.classList.remove("show");
+	});
+	loginTabBtn.addEventListener("click", () => {
+		loginTabBtn.classList.add("active");
+		signupTabBtn.classList.remove("active");
+		loginForm.style.display = "flex";
+		signupForm.style.display = "none";
+	});
+	signupTabBtn.addEventListener("click", () => {
+		loginTabBtn.classList.remove("active");
+		signupTabBtn.classList.add("active");
+		loginForm.style.display = "none";
+		signupForm.style.display = "flex";
+	});
+
+	async function handleAuth(event, action) {
+		event.preventDefault();
+		let id, password, confirmPassword;
+		if (action === 'login') {
+			id = document.getElementById("loginId").value;
+			password = document.getElementById("loginPassword").value;
+		} else {
+			id = document.getElementById("signupId").value;
+			password = document.getElementById("signupPassword").value;
+			confirmPassword = document.getElementById("signupConfirmPassword").value;
+			if (password !== confirmPassword) {
+				alert("비밀번호가 일치하지 않습니다.");
+				return;
+			}
+		}
+		if (!id || !password) {
+			alert("아이디와 비밀번호를 모두 입력하세요.");
+			return;
+		}
+		try {
+			const response = await fetch("/WebProgramP/auth", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ action: action, id: id, password: password })
+			});
+			const result = await response.json();
+			if (result.success) {
+				if (action === 'login') {
+					loggedInUserId = result.userId;
+					userApiCount = result.apiCount;
+					modalOverlay.classList.remove("show");
+					loginBtn.textContent = loggedInUserId + "님";
+					updateSidebarMenus(true);
+				} else if (action === 'signup') {
+					alert(result.message);
+					loginTabBtn.click();
+				}
+			} else {
+				alert(result.message);
+			}
+		} catch (error) {
+			console.error("인증 오류:", error);
+			alert("요청 중 오류가 발생했습니다.");
+		}
+	}
+
+	loginForm.addEventListener("submit", (e) => handleAuth(e, 'login'));
+	signupForm.addEventListener("submit", (e) => handleAuth(e, 'signup'));
+
+	logoutBtn.addEventListener("click", () => {
+		loggedInUserId = null;
+		userApiCount = 0;
+		loginBtn.textContent = "로그인";
+		userInfoModalOverlay.classList.remove("show");
+		fetch("/WebProgramP/auth?action=logout");
+		apiListBody.innerHTML = "";
+		resetApiForm();
+		updateSidebarMenus(false);
+		conversationHistories.clear();
+	});
+
+	const apiSaveForm = document.getElementById("apiSaveForm");
+	const apiListBody = document.getElementById("apiListBody");
+	const apiNameInput = document.getElementById("apiName");
+	const apiKeyInput = document.getElementById("apiKey");
+	const apiSaveBtn = document.getElementById("apiSaveBtn");
+	const apiCancelBtn = document.getElementById("apiCancelBtn");
+
+	if (apiSaveForm) {
+		apiSaveForm.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const apiType = document.getElementById("apiType").value;
+			const apiName = document.getElementById("apiName").value;
+			const apiKey = document.getElementById("apiKey").value;
+			const apiModel = document.getElementById("apiModel").value;
+			if (!loggedInUserId) {
+				alert("로그인이 필요합니다.");
+				return;
+			}
+			if (!apiType || !apiName || !apiKey) {
+				alert("API 유형, AI 이름, API 키는 필수입니다.");
+				return;
+			}
+			try {
+				const response = await fetch("/WebProgramP/api", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						action: "save", userId: loggedInUserId, apiName: apiName,
+						apiKey: apiKey, apiType: apiType, apiModel: apiModel
+					})
+				});
+				const result = await response.json();
+				alert(result.message);
+				if (result.success) {
+					loadApiList();
+					resetApiForm();
+					updateSidebarMenus(true);
+				}
+			} catch (error) {
+				console.error("API 저장 오류:", error);
+				alert("API 저장 중 오류 발생");
+			}
+		});
+	}
+
+	async function loadApiList() {
+		if (!loggedInUserId) return;
+		try {
+			const response = await fetch(`/WebProgramP/api?userId=${loggedInUserId}`);
+			const result = await response.json();
+			apiListBody.innerHTML = "";
+			if (result.success && result.apiList) {
+				userApiCount = result.apiList.length;
+				result.apiList.forEach(api => {
+					const tr = document.createElement("tr");
+					const modelName = api.apiModel || "(지정 안됨)";
+					tr.innerHTML = `
+						<td>${api.apiName}</td>
+						<td>${getApiTypeDisplayName(api.apiType)}</td>
+						<td>${modelName}</td>
+						<td>
+							<button class="edit-btn" data-name="${api.apiName}" data-key="${api.apiKey}">수정</button>
+							<button class="delete-btn" data-name="${api.apiName}">삭제</button>
+						</td>
+					`;
+					apiListBody.appendChild(tr);
+				});
+			}
+		} catch (error) {
+			console.error("API 목록 로드 오류:", error);
+		}
+	}
+
+	if (apiListBody) {
+		apiListBody.addEventListener("click", (e) => {
+			const target = e.target;
+			const apiName = target.dataset.name;
+			if (target.classList.contains("delete-btn")) {
+				if (confirm(`'${apiName}' API를 정말 삭제하시겠습니까?`)) {
+					handleApiDelete(apiName);
+				}
+			} else if (target.classList.contains("edit-btn")) {
+				const apiKey = target.dataset.key;
+				apiNameInput.value = apiName;
+				apiKeyInput.value = apiKey;
+				apiSaveBtn.textContent = "수정하기";
+				apiCancelBtn.style.display = "block";
+			}
+		});
+	}
+
+	async function handleApiDelete(apiName) {
+		if (!loggedInUserId) return;
+		try {
+			const response = await fetch("/WebProgramP/api", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ action: "delete", userId: loggedInUserId, apiName: apiName })
+			});
+			const result = await response.json();
+			alert(result.message);
+			if (result.success) {
+				loadApiList();
+				updateSidebarMenus(true);
+				conversationHistories.delete(apiName);
+			}
+		} catch (error) {
+			console.error("API 삭제 오류:", error);
+		}
+	}
+
+	function resetApiForm() {
+		if (apiSaveForm) {
+			apiSaveForm.reset();
+			apiSaveBtn.textContent = "저장하기";
+			apiCancelBtn.style.display = "none";
+		}
+	}
+	if (apiCancelBtn) {
+		apiCancelBtn.addEventListener("click", resetApiForm);
+	}
+
+	const sidebarMenuList = document.getElementById("sidebarMenuList");
+	let navLinks = document.querySelectorAll(".sidebar-nav li a");
+	const pages = document.querySelectorAll(".main-page");
+
+	function handleNavClick(e) {
+		e.preventDefault();
+		const targetId = e.currentTarget.dataset.target;
+		const chatDisplay = document.getElementById("chatDisplayArea");
+		const multiChat = document.getElementById("multiChatContainer");
+		const promptPage = document.getElementById("promptPage");
+		const managePage = document.getElementById("managePage");
+
+		pages.forEach(page => page.style.display = "none");
+
+		if (targetId.startsWith("aiPage_")) {
+			const aiName = targetId.replace("aiPage_", "");
+			currentAiTarget = aiName;
+			document.querySelector(".logo").textContent = aiName;
+
+			if (chatDisplay) chatDisplay.style.display = "flex";
+			if (multiChat) multiChat.style.display = "none";
+			if (promptPage) promptPage.style.display = "flex";
+
+			renderSingleChatHistory(aiName);
+
+		} else if (targetId === 'promptPage') {
+			currentAiTarget = null;
+			document.querySelector(".logo").textContent = "AI 멀티툴";
+
+			if (chatDisplay) chatDisplay.style.display = "none";
+			if (multiChat) multiChat.style.display = "flex";
+			if (promptPage) promptPage.style.display = "flex";
+
+			setupAndRenderMultiChatUI();
+
+		} else if (targetId === 'managePage') {
+			currentAiTarget = null;
+			document.querySelector(".logo").textContent = "AI 멀티툴";
+
+			if (managePage) managePage.style.display = "flex";
+
+			if (loggedInUserId) {
+				loadApiList();
+			} else {
+				alert("로그인이 필요합니다.");
+				if (promptPage) promptPage.style.display = "flex";
+				if (chatDisplay) chatDisplay.style.display = "flex";
+				if (multiChat) multiChat.style.display = "none";
+				loginBtn.click();
+			}
+		}
+	}
+
+	function rebindPageNavigationEvents() {
+		navLinks = document.querySelectorAll(".sidebar-nav li a");
+		navLinks.forEach(link => {
+			if (link.dataset.eventAttached === "true") return;
+			link.addEventListener("click", handleNavClick);
+			link.dataset.eventAttached = "true";
+		});
+	}
+
+	async function updateSidebarMenus(isLoggedIn) {
+		const dynamicMenus = document.querySelectorAll(".dynamic-ai-menu");
+		dynamicMenus.forEach(menu => menu.remove());
+		if (isLoggedIn && loggedInUserId) {
+			try {
+				const response = await fetch(`/WebProgramP/api?userId=${loggedInUserId}`);
+				const result = await response.json();
+				if (result.success && result.apiList) {
+					result.apiList.forEach(api => {
+						const apiName = api.apiName;
+						const newMenuItem = document.createElement("li");
+						newMenuItem.classList.add("dynamic-ai-menu");
+						newMenuItem.innerHTML = `
+							<a href="#" data-target="aiPage_${apiName}"> 
+							<span class="menu-icon">💬</span>
+							<span class="menu-text">${apiName}</span>
+							</a>
+						`;
+						if (sidebarMenuList && sidebarMenuList.children[2]) {
+							sidebarMenuList.insertBefore(newMenuItem, sidebarMenuList.children[2]);
+						} else if (sidebarMenuList) {
+							sidebarMenuList.appendChild(newMenuItem);
+						}
+					});
+					rebindPageNavigationEvents();
+				}
+			} catch (error) {
+				console.error("동적 메뉴 생성 오류:", error);
+			}
+		}
+	}
+	rebindPageNavigationEvents();
+
+	const sendBtn = document.getElementById("sendBtn");
+	const chatTextarea = document.getElementById("promptTextarea");
+	const chatDisplay = document.getElementById("chatDisplayArea");
+
+	function addMessageToChat(role, content, aiName = null) {
+		if (!chatDisplay) return;
+		const messageDiv = document.createElement("div");
+		messageDiv.classList.add("chat-message");
+		if (role === 'user') {
+			messageDiv.classList.add("user");
+			messageDiv.textContent = content;
+		} else if (role === 'ai') {
+			messageDiv.classList.add("ai");
+			messageDiv.innerHTML = `<div class="ai-name">${aiName}</div><div class="message-content">${content}</div>`;
+		} else if (role === 'ai_error') {
+			messageDiv.classList.add("ai");
+			messageDiv.style.backgroundColor = "#6d2a2a";
+			messageDiv.innerHTML = `<div class="ai-name">${aiName}</div><div class="message-content">${content}</div>`;
+		} else if (role === 'loading') {
+			messageDiv.classList.add("loading");
+			messageDiv.setAttribute("id", "loadingSpinner-" + aiName);
+			messageDiv.innerHTML = `<div class="spinner"></div><span>${aiName}가 응답 준비 중...</span>`;
+			messageDiv.style.alignItems = "center";
+			messageDiv.style.display = "flex";
+		}
+		chatDisplay.appendChild(messageDiv);
+		chatDisplay.scrollTop = chatDisplay.scrollHeight;
+	}
+
+	function removeLoadingSpinner(aiName) {
+		const spinner = document.getElementById("loadingSpinner-" + aiName);
+		if (spinner) spinner.remove();
+	}
+
+	async function fetchAiResponse(aiName, prompt) {
+		try {
+			const response = await fetch("/WebProgramP/chat", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ userId: loggedInUserId, aiName: aiName, prompt: prompt }),
+			});
+			const result = await response.json();
+			removeLoadingSpinner(aiName);
+			if (result.success) {
+				saveMessageToHistory(aiName, "ai", result.message);
+				addMessageToChat('ai', result.message, aiName);
+			} else {
+				saveMessageToHistory(aiName, "ai_error", result.message);
+				addMessageToChat('ai_error', result.message, aiName);
+			}
+		} catch (error) {
+			console.error(`채팅 오류 (${aiName}):`, error);
+			removeLoadingSpinner(aiName);
+			const errorMsg = "클라이언트 측 오류가 발생했습니다.";
+			saveMessageToHistory(aiName, "ai_error", errorMsg);
+			addMessageToChat('ai_error', errorMsg, aiName);
+		}
+	}
+
+	async function handleSendMessage() {
+		if (!chatTextarea) return;
+		const prompt = chatTextarea.value.trim();
+		if (!prompt || !loggedInUserId || isAiResponding) {
+			if (isAiResponding) alert("AI가 응답 중입니다. 잠시만 기다려주세요.");
+			if (!loggedInUserId) alert("로그인이 필요합니다.");
+			return;
+		}
+		chatTextarea.value = "";
+		chatTextarea.style.height = "auto";
+		isAiResponding = true;
+		try {
+			if (currentAiTarget) {
+				saveMessageToHistory(currentAiTarget, "user", prompt);
+				addMessageToChat('user', prompt);
+				addMessageToChat('loading', null, currentAiTarget);
+				await fetchAiResponse(currentAiTarget, prompt);
+			} else {
+				const response = await fetch(`/WebProgramP/api?userId=${loggedInUserId}`);
+				const result = await response.json();
+				if (result.success && result.apiList && result.apiList.length > 0) {
+					result.apiList.forEach(api => {
+						saveMessageToHistory(api.apiName, "user", prompt);
+					});
+					await handleMultiAiSend(prompt, result.apiList);
+				} else {
+					setupAndRenderMultiChatUI();
+					const multiChat = document.getElementById("multiChatContainer");
+					if (multiChat) multiChat.innerHTML = `<p style="padding:20px;">등록된 AI가 없습니다. 'AI 관리'에서 API를 등록하세요.</p>`;
+				}
+			}
+		} catch (error) {
+			console.error("handleSendMessage 오류:", error);
+		} finally {
+			isAiResponding = false;
+		}
+	}
+
+	if (sendBtn) sendBtn.addEventListener("click", handleSendMessage);
+	if (chatTextarea) {
+		chatTextarea.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" && !e.shiftKey) {
+				e.preventDefault();
+				handleSendMessage();
+			}
+		});
+	}
+		
+	function getHistoryFor(aiName) {
+		if (!conversationHistories.has(aiName)) {
+			conversationHistories.set(aiName, []);
+		}
+		return conversationHistories.get(aiName);
+	}
+
+	function saveMessageToHistory(aiName, role, content) {
+		const history = getHistoryFor(aiName);
+		history.push({ role: role, content: content });
+	}
+
+	function renderSingleChatHistory(aiName) {
+		if (!chatDisplay) return;
+		chatDisplay.innerHTML = "";
+		const history = getHistoryFor(aiName);
+		history.forEach(msg => {
+			addMessageToChat(msg.role, msg.content, aiName);
+		});
+	}
+
+	function addMessageToMultiChat(contentArea, role, content, aiName = null) {
+		const messageDiv = document.createElement("div");
+		messageDiv.classList.add("chat-message");
+		if (role === 'user') {
+			messageDiv.classList.add("user");
+			messageDiv.textContent = content;
+		} else if (role === 'ai') {
+			messageDiv.classList.add("ai");
+			messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+		} else if (role === 'ai_error') {
+			messageDiv.classList.add("ai");
+			messageDiv.style.backgroundColor = "#6d2a2a";
+			messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+		}
+		contentArea.appendChild(messageDiv);
+		contentArea.scrollTop = contentArea.scrollHeight;
+	}
+
+	function renderMultiChatHistory(aiName, contentArea) {
+		contentArea.innerHTML = "";
+		const history = getHistoryFor(aiName);
+		history.forEach(msg => {
+			addMessageToMultiChat(contentArea, msg.role, msg.content, aiName);
+		});
+	}
+
+	async function setupAndRenderMultiChatUI() {
+		if (!loggedInUserId) return;
+		const multiChat = document.getElementById("multiChatContainer");
+		if (!multiChat) return;
+		multiChat.innerHTML = "";
+		try {
+			const response = await fetch(`/WebProgramP/api?userId=${loggedInUserId}`);
+			const result = await response.json();
+			if (result.success && result.apiList && result.apiList.length > 0) {
+				result.apiList.forEach(api => {
+					const aiName = api.apiName;
+					const column = document.createElement("div");
+					column.className = "multi-chat-column";
+					column.dataset.ainame = aiName;
+					const header = document.createElement("div");
+					header.className = "multi-chat-header";
+					header.textContent = aiName;
+					const content = document.createElement("div");
+					content.className = "multi-chat-content";
+					content.id = `multi-content-${aiName}`;
+					
+					renderMultiChatHistory(aiName, content);
+					
+					column.appendChild(header);
+					column.appendChild(content);
+					multiChat.appendChild(column);
+					
+					column.addEventListener("click", () => {
+						const targetLink = document.querySelector(`.sidebar-nav a[data-target="aiPage_${aiName}"]`);
+						if (targetLink) targetLink.click();
+					});
+				});
+			} else {
+				multiChat.innerHTML = `<p style="padding:20px;">등록된 AI가 없습니다. 'AI 관리'에서 API를 등록하세요.</p>`;
+			}
+		} catch (error) {
+			console.error("멀티 채팅 UI 생성 오류:", error);
+			multiChat.innerHTML = `<p style="padding:20px;">UI 로드 중 오류가 발생했습니다.</p>`;
+		}
+	}
+
+	async function handleMultiAiSend(prompt, apiList) {
+		const allRequests = apiList.map(api => {
+			const aiName = api.apiName;
+			const contentArea = document.getElementById(`multi-content-${aiName}`);
+			if (!contentArea) return Promise.resolve();
+			
+			addMessageToMultiChat(contentArea, "user", prompt);
+			
+			const loadingDiv = document.createElement("div");
+			loadingDiv.className = "chat-message loading";
+			loadingDiv.id = `multi-load-${aiName}`;
+			loadingDiv.innerHTML = `<div class="spinner"></div>`;
+			loadingDiv.style.alignItems = "center";
+			loadingDiv.style.display = "flex";
+			contentArea.appendChild(loadingDiv);
+			contentArea.scrollTop = contentArea.scrollHeight;
+
+			return fetch("/WebProgramP/chat", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ userId: loggedInUserId, aiName: aiName, prompt: prompt }),
+			})
+			.then(response => response.json())
+			.then(result => {
+				const spinner = document.getElementById(`multi-load-${aiName}`);
+				if (spinner) spinner.remove();
+				
+				if (result.success) {
+					saveMessageToHistory(aiName, "ai", result.message);
+					addMessageToMultiChat(contentArea, "ai", result.message, aiName);
+				} else {
+					saveMessageToHistory(aiName, "ai_error", result.message);
+					addMessageToMultiChat(contentArea, "ai_error", result.message, aiName);
+				}
+			})
+			.catch(error => {
+				console.error(`멀티 채팅 오류 (${aiName}):`, error);
+				const spinner = document.getElementById(`multi-load-${aiName}`);
+				if (spinner) spinner.remove();
+				const errorMsg = "클라이언트 측 오류가 발생했습니다.";
+				saveMessageToHistory(aiName, "ai_error", errorMsg);
+				addMessageToMultiChat(contentArea, "ai_error", errorMsg, aiName);
+			});
+		});
+		await Promise.all(allRequests);
+	}
+		
+	function getApiTypeDisplayName(apiType) {
+		switch (apiType) {
+			case "gemini":
+				return "Google Gemini";
+			case "openai":
+				return "OpenAI (ChatGPT)";
+			case "deepseek":
+				return "DeepSeek";
+			case "ollama":
+				return "Ollama (Local)";
+			case "anthropic":
+				return "Anthropic (Claude)";
+			default:
+				return apiType || "알 수 없음";
+		}
+	}
+	</script>
+</body>
+</html>

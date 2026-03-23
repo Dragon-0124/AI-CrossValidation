@@ -1,0 +1,578 @@
+/* --- 1. 전역 및 기본 스타일 --- */
+* {
+	margin: 0;
+	padding: 0;
+	background-color: #1a1a1a;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: Arial, sans-serif;
+	height: 100vh;
+	overflow-x: hidden;
+	color: #e0e0e0;
+}
+
+/* --- 2. 레이아웃 (사이드바, 메인) --- */
+aside {
+	width: 240px;
+	min-width: 240px;
+	background-color: #212121;
+	border-right: 2px solid #333;
+	transition: width 0.3s ease, min-width 0.3s ease;
+	position: fixed;
+	height: 100vh;
+	top: 0;
+	left: 0;
+	z-index: 10;
+	overflow: hidden;
+}
+
+aside.closed {
+	width: 60px;
+	min-width: 60px;
+}
+
+.layout {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	margin-left: 240px;
+	transition: margin-left 0.3s ease;
+}
+
+aside.closed+.layout {
+	margin-left: 60px;
+}
+
+/* --- 3. 헤더 --- */
+header {
+	height: 70px;
+	border-bottom: 2px solid #333;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 20px;
+	background-color: #1a1a1a;
+}
+
+.logo {
+	font-size: 22px;
+	font-weight: bold;
+	border: none;
+	padding: 5px 10px;
+	background: transparent;
+	color: #e0e0e0;
+}
+
+.login-btn {
+	padding: 8px 16px;
+	border: 2px solid #444;
+	background: #333333;
+	color: #e0e0e0;
+	cursor: pointer;
+	font-size: 15px;
+	border-radius: 50px;
+}
+
+/* --- 4. 사이드바 (햄버거, 네비게이션) --- */
+.hamburger {
+	position: fixed;
+	top: 20px;
+	left: 15px;
+	width: 30px;
+	height: 25px;
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	z-index: 20;
+	background-color: transparent;
+}
+
+.hamburger div {
+	width: 100%;
+	height: 4px;
+	background: #e0e0e0;
+}
+
+.sidebar-nav {
+	width: 100%;
+	background-color: transparent;
+	margin-top: 70px;
+	padding: 0 10px;
+}
+
+.sidebar-nav ul {
+	list-style-type: none;
+	background-color: transparent;
+}
+
+.sidebar-nav li {
+	background-color: transparent;
+	margin-bottom: 5px;
+}
+
+.sidebar-nav li a {
+	display: flex;
+	align-items: center;
+	padding: 12px 15px;
+	text-decoration: none;
+	color: #e0e0e0;
+	background-color: #333;
+	border-radius: 50px;
+	white-space: nowrap;
+	overflow: hidden;
+	transition: background-color 0.2s ease, justify-content 0.3s ease;
+}
+
+.sidebar-nav li a:hover {
+	background-color: #4a4a4a;
+}
+
+.sidebar-nav .menu-icon {
+	font-size: 20px;
+	background-color: transparent;
+	margin-right: 15px;
+	text-align: center;
+	transition: margin 0.3s ease;
+	flex-shrink: 0;
+}
+
+.sidebar-nav .menu-text {
+	background-color: transparent;
+	font-size: 16px;
+	transition: all 0.2s ease;
+	opacity: 1;
+	visibility: visible;
+}
+
+aside.closed .sidebar-nav .menu-text {
+	opacity: 0;
+	visibility: hidden;
+	width: 0;
+}
+
+aside.closed .sidebar-nav li a {
+	justify-content: center;
+	padding: 12px 0;
+}
+
+aside.closed .sidebar-nav .menu-icon {
+	margin-right: 0;
+}
+
+aside.closed .sidebar-nav {
+	padding: 0 5px;
+}
+
+/* --- 5. 메인 컨텐츠 (페이지) --- */
+main {
+	flex: 1;
+	overflow-y: auto;
+	color: #e0e0e0;
+	display: flex;
+}
+
+.main-page {
+	width: 100%;
+	height: 100%;
+	display: none;
+	flex-direction: column;
+	background-color: transparent;
+}
+
+.main-page#promptPage {
+	display: flex;
+	flex-direction: column; /* (추가) 위에서 아래로 쌓이도록 */
+	justify-content: flex-end; /* (유지) 입력창이 항상 아래에 있도록 */
+	box-sizing: border-box;
+}
+
+.main-page#managePage {
+	padding: 20px;
+}
+
+.main-page h2 {
+	font-size: 24px;
+	margin-bottom: 10px;
+	background-color: transparent;
+}
+
+.main-page p {
+	background-color: transparent;
+}
+/* --- 5.1. (추가) 채팅창 스타일 --- */
+#chatDisplayArea {
+	flex: 1; /* 남은 공간을 모두 차지 */
+	width: 100%;
+	max-width: 700px; /* 입력창과 너비 맞춤 */
+	margin: 0 auto; /* 중앙 정렬 */
+	overflow-y: auto;
+	padding: 20px;
+	background-color: transparent;
+	display: flex;
+	flex-direction: column;
+}
+
+.chat-message {
+	max-width: 80%;
+	padding: 10px 15px;
+	border-radius: 15px;
+	margin-bottom: 10px;
+	background-color: #2a2a2a;
+	color: #e0e0e0;
+	line-height: 1.6;
+}
+
+.chat-message.user {
+	background-color: #3e72d8;
+	color: white;
+	align-self: flex-end; /* 사용자 메시지는 오른쪽 */
+}
+
+.chat-message.ai {
+	background-color: #333;
+	align-self: flex-start; /* AI 메시지는 왼쪽 */
+}
+
+.chat-message .ai-name {
+	font-weight: bold;
+	font-size: 13px;
+	color: #9e9e9e;
+	margin-bottom: 5px;
+	background-color: transparent;
+}
+
+.chat-message .message-content {
+	background-color: transparent;
+	white-space: pre-wrap; /* 줄바꿈 및 스페이스 인식 */
+}
+/* 로딩 스피너 */
+.chat-message.loading {
+	background-color: #333;
+	align-self: flex-start;
+	display: flex;
+	align-items: center;
+}
+
+.spinner {
+	border: 4px solid #555;
+	border-top: 4px solid #e0e0e0;
+	border-radius: 50%;
+	width: 20px;
+	height: 20px;
+	animation: spin 1s linear infinite;
+	background-color: transparent;
+}
+
+@keyframes spin { 
+	0%{	transform: rotate(0deg);}
+	100%{transform:rotate(360deg);}
+}
+/* --- 5.2. (추가) 멀티 채팅창 스타일 --- */
+#multiChatContainer {
+	display: flex; /* (중요) 가로로 나열 */
+	flex: 1; /* 남은 공간 모두 차지 */
+	width: 100%;
+	overflow-x: auto; /* AI가 많아지면 가로 스크롤 */
+	background-color: transparent;
+}
+
+.multi-chat-column {
+	flex: 1; /* 1/n로 열 너비 분할 */
+	min-width: 320px; /* 열의 최소 너비 */
+	height: 100%;
+	border-right: 2px solid #333;
+	background-color: transparent;
+	display: flex;
+	flex-direction: column;
+	cursor: pointer; /* 클릭 가능 표시 */
+	transition: background-color 0.2s ease;
+}
+
+.multi-chat-column:hover {
+	background-color: #2a2a2a; /* 마우스 오버 시 */
+}
+
+.multi-chat-column:last-child {
+	border-right: none;
+}
+
+.multi-chat-header {
+	padding: 15px;
+	font-size: 18px;
+	font-weight: bold;
+	text-align: center;
+	color: #e0e0e0;
+	background-color: #212121;
+	border-bottom: 2px solid #333;
+}
+
+.multi-chat-content {
+	flex: 1;
+	overflow-y: auto;
+	padding: 10px;
+	background-color: transparent;
+	display: flex;
+	flex-direction: column;
+}
+
+/* 멀티 채팅창 내부의 메시지 스타일 (기존 .chat-message 재사용) */
+.multi-chat-content .chat-message {
+	max-width: 95%; /* 열 너비에 맞게 */
+}
+/* --- 6. 프롬포트 입력창 --- */
+.prompt-input-area {
+	width: 100%; /* 너비 100%로 변경 */
+	max-width: 700px; /* 최대 너비는 유지 */
+	margin: 0 auto; /* 중앙 정렬 */
+	padding: 10px 20px 30px 20px; /* 하단 패딩 */
+	background-color: #1a1a1a; /* (추가) 채팅창과 겹치지 않게 */
+	box-sizing: border-box;
+}
+
+.search-container {
+	width: 100%;
+	position: relative;
+	background-color: transparent;
+}
+
+.search-bar {
+	width: 100%;
+	padding: 15px 60px 15px 20px;
+	border: 2px solid #777;
+	border-radius: 25px;
+	background-color: #1a1a1a;
+	color: #e0e0e0;
+	font-size: 16px;
+	outline: none;
+	/* --- 1번 기능을 위해 추가/수정된 부분 --- */
+	font-family: Arial, sans-serif; /* 폰트 통일 */
+	resize: none; /* 사용자 임의 크기 조절 금지 */
+	overflow-y: hidden; /* 초기 스크롤 숨김 */
+	line-height: 1.6; /* 줄 간격 */
+	min-height: 54px; /* 초기 높이 (패딩값 15*2 + 폰트크기 16*1.5(대략)) */
+}
+
+.send-btn {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	cursor: pointer;
+	right: 15px;
+	background: #555;
+	color: #fff;
+	border: none;
+	border-radius: 50%;
+	width: 30px;
+	height: 30px;
+	font-size: 18px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+
+.send-btn:hover {
+	background: #888;
+}
+
+/* --- 1.1. (추가) 커스텀 스크롤바 스타일 --- */
+/* 스크롤바 전체 너비 */
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+/* 스크롤바 배경 (트랙) */
+::-webkit-scrollbar-track {
+	background: #1a1a1a; /* 페이지 배경색과 동일하게 */
+	border-radius: 5px;
+}
+
+/* 스크롤바 핸들 (움직이는 막대) */
+::-webkit-scrollbar-thumb {
+	background: #444; /* 약간 밝은 회색 */
+	border-radius: 5px;
+	border: 1px solid #555;
+}
+
+/* 스크롤바 핸들에 마우스를 올렸을 때 */
+::-webkit-scrollbar-thumb:hover {
+	background: #555; /* 조금 더 밝게 */
+}
+
+/* --- 7. 로그인/가입 --- */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.7);
+	display: none;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+}
+
+.modal-overlay.show {
+	display: flex;
+}
+
+.modal-content {
+	background: #2a2a2a;
+	padding: 30px;
+	border-radius: 8px;
+	position: relative;
+	width: 90%;
+	max-width: 400px;
+	color: #e0e0e0;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+.modal-close-btn {
+	position: absolute;
+	top: 10px;
+	right: 15px;
+	font-size: 24px;
+	font-weight: bold;
+	color: #9e9e9e;
+	cursor: pointer;
+	background-color: transparent;
+}
+
+.modal-tabs {
+	display: flex;
+	margin-bottom: 20px;
+	background-color: transparent;
+}
+
+.modal-tab {
+	flex: 1;
+	padding: 10px;
+	border: none;
+	background: #333;
+	color: #9e9e9e;
+	cursor: pointer;
+	font-size: 16px;
+}
+
+.modal-tab.active {
+	background: #4a4a4a;
+	color: #e0e0e0;
+}
+
+.modal-tab:first-child {
+	border-top-left-radius: 4px;
+	border-bottom-left-radius: 4px;
+}
+
+.modal-tab:last-child {
+	border-top-right-radius: 4px;
+	border-bottom-right-radius: 4px;
+}
+
+.modal-form {
+	display: flex;
+	flex-direction: column;
+	background-color: transparent;
+}
+
+.modal-form label {
+	background-color: transparent;
+	font-size: 24px;
+}
+
+.modal-form input {
+	padding: 10px;
+	margin-top: 5px;
+	border: 1px solid #444;
+	border-radius: 4px;
+	background: #1a1a1a;
+	color: #e0e0e0;
+	font-size: 15px;
+}
+
+.modal-form button {
+	margin-top: 20px;
+	padding: 12px;
+	border: 2px solid #444;
+	background: #333333;
+	color: #e0e0e0;
+	font-size: 16px;
+	cursor: pointer;
+	border-radius: 4px;
+}
+
+.modal-form button:hover {
+	background: linear-gradient(90deg, #3e72d8 0%, #afb0ff 100%);
+}
+
+/* --- 7.2. (추가) AI 관리 페이지 스타일 --- */
+#apiListContainer table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 10px;
+	background: #2a2a2a;
+}
+
+#apiListContainer th, #apiListContainer td {
+	border: 1px solid #444;
+	padding: 10px 15px;
+	background-color: transparent;
+	text-align: left;
+}
+
+#apiListContainer th {
+	background-color: #333;
+}
+
+#apiListContainer td {
+	background-color: #2a2a2a;
+}
+/* 관리 버튼 스타일 */
+#apiListContainer .edit-btn, #apiListContainer .delete-btn {
+	padding: 5px 10px;
+	border: none;
+	border-radius: 4px;
+	color: white;
+	cursor: pointer;
+	font-size: 13px;
+	margin-right: 5px;
+}
+
+#apiListContainer .edit-btn {
+	background-color: #3e72d8;
+}
+
+#apiListContainer .edit-btn:hover {
+	background-color: #5a8aff;
+}
+
+#apiListContainer .delete-btn {
+	background-color: #9e4343;
+}
+
+#apiListContainer .delete-btn:hover {
+	background-color: #b95858;
+}
+
+/* --- 8. 푸터 --- */
+footer {
+	height: 50px;
+	border-top: 2px solid #333;
+	display: flex;
+	align-items: center;
+	padding-left: 15px;
+	background: #212121;
+	color: #e0e0e0;
+	justify-content: space-between;
+	align-items: center;
+}
+
+footer p {
+	padding-right: 15px;
+	margin: 0;
+}
